@@ -3,8 +3,9 @@
 umask 077
 unset NODE_OPTIONS NODE_PATH
 cd "$(dirname "$0")/../Resources" || exit 1
-for node in /usr/local/bin/node /opt/homebrew/bin/node; do
+for node in ../Frameworks/PrismNode/node /usr/local/bin/node /opt/homebrew/bin/node; do
   if [ -x "$node" ] && "$node" -e 'process.exit(Number(process.versions.node.split(".")[0])>=22?0:1)'; then
+    if [ "${1:-}" = --runtime-version ]; then exec "$node" --version; fi
     exec "$node" main.mjs "$@"
   fi
 done

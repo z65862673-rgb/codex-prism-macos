@@ -9,6 +9,12 @@ Codex Prism 的原作者是 **[XiGuaOhh](https://github.com/XiGuaOhh)**，本版
 - 保留原生标题栏边距，棱镜在空位显示；空间不足时使用 **⌥⇧P** 打开。输入框空间不足时，状态栏可换行。
 - macOS 不使用 Windows 更新与快捷方式修复入口。原有 Windows 文档保留作上游参考；此移植以 macOS 为目标，不声明 Windows 回归兼容性。
 
+## 下载已构建版本
+
+从 [GitHub Releases](https://github.com/z65862673-rgb/codex-prism-macos/releases) 下载与你的 Mac 匹配的 zip：Apple Silicon 选 `arm64`（M 系列），Intel 选 `x64`。解压，退出 ChatGPT，再打开 Codex Prism。Release 内置 [官方 Node.js 24.24.0 LTS](https://nodejs.org/en/blog/release/v24.24.0)，不用另外安装 Node 或运行 npm，但仍需自行安装官方 ChatGPT.app。运行时的许可证和源码地址随包附上。
+
+应用为临时签名，**未经过 Apple 公证**。不要关闭系统的安全保护。需要可复现构建时，可在 macOS 上运行 `sh macos/release.sh arm64 "/path/to/new-output-dir"`，或将 `arm64` 换为 `x64`；脚本校验官方 Node 下载的 SHA-256。
+
 ## 从源码构建
 
 需要 macOS、Python 3、Apple 命令行工具，以及可从 `/usr/local/bin/node` 或 `/opt/homebrew/bin/node` 调用的 Node.js 22 或以上。自行安装官方 `/Applications/ChatGPT.app`，本仓库不包含它。
