@@ -9,6 +9,27 @@
 
 发布包为临时签名，**未经 Apple 公证**。如果 macOS 阻止打开，不要关闭系统安全保护。详见[使用与排查](README.macOS.md)；交给助手安装请看 [Agent 安装指引](AGENT-INSTALL.md)。下方 Windows 说明为保留的上游内容。
 
+### 用 Agent 安装（点右上角复制）
+
+把下方整段发给能操作你 Mac 的 Agent。不用自己选下载包，也不用手动输命令。
+
+```text
+请直接帮我安装 Codex Prism for macOS，使用这个 GitHub Release：
+https://github.com/z65862673-rgb/codex-prism-macos/releases/tag/v0.3.3-macos-r2
+这是 XiGuaOhh 原作的非官方 AI 辅助 macOS 移植版。
+1. 识别实际芯片，别把 Rosetta 当作 Intel Mac；确认官方
+   /Applications/ChatGPT.app 已安装。缺失时请给我官方安装入口。
+2. 自动下载匹配的 arm64 或 x64 ZIP 和 SHA256SUMS.txt，校验 SHA-256，
+   在临时目录解压并核验签名。包内已带 Node，不用另装。
+3. 只把 Codex Prism.app 装到 ~/Applications。发现已知旧版时先备份，
+   保留配置。不要强退 ChatGPT、修改官方 App 或绕过系统安全保护。
+4. 用 --runtime-version 核对内置运行时。若需要我退出 ChatGPT 或处理
+   系统权限，请停下并告诉我具体怎么做。完成后报告安装位置、已验证
+   的步骤，以及怎样用 ⌥⇧P 打开面板和恢复原版。
+```
+
+[完整安装核对清单](AGENT-INSTALL.md)。
+
 <div align="center">
 
 # Codex Prism

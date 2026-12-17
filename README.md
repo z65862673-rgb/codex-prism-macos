@@ -9,6 +9,28 @@
 
 The release is ad hoc signed and **not notarized**. If macOS blocks it, do not disable security protections. See the [macOS usage and troubleshooting guide](README.macOS.md) or the [agent installation guide](AGENT-INSTALL.md). The Windows instructions below are retained from upstream.
 
+### Copy to an agent to install
+
+Copy the block below into an agent that can operate your Mac. No terminal commands to paste yourself.
+
+```text
+Install Codex Prism for macOS for me from this release:
+https://github.com/z65862673-rgb/codex-prism-macos/releases/tag/v0.3.3-macos-r2
+This is the unofficial AI-assisted macOS port of XiGuaOhh's Codex Prism.
+1. Detect the Mac's real hardware (Apple Silicon or Intel, even under Rosetta).
+   Confirm /Applications/ChatGPT.app exists; if not, point me to the official app.
+2. Download the matching arm64 or x64 ZIP and SHA256SUMS.txt. Verify its hash.
+   Extract to a temporary folder and verify the app signature. It bundles Node.
+3. Install only Codex Prism.app in ~/Applications. If a known Prism version is
+   already there, preserve a backup and keep its settings. Never force-quit
+   ChatGPT, alter the official app, or bypass macOS security controls.
+4. Check the bundled runtime with --runtime-version. If ChatGPT needs to close
+   or macOS needs my approval, stop and tell me exactly what to do. Report the
+   install path, verified steps, how to open with Option+Shift+P, and rollback.
+```
+
+[Full installation checklist](AGENT-INSTALL.md).
+
 <div align="center">
 
 # Codex Prism
