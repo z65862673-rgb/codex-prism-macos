@@ -1,5 +1,14 @@
 > **macOS 非官方 AI 辅助移植 / Unofficial AI-assisted macOS port:** [构建、安装与变更 / Build, setup and changes](README.macOS.md). Codex Prism 原作者 / original author: [XiGuaOhh](https://github.com/XiGuaOhh). 上游 / original upstream: [RMvdesi / Obsidian Prism](https://github.com/RMvdesi/obsidian-prism).
 
+## macOS 下载与使用
+
+1. 先确认官方 ChatGPT for macOS 已安装在「应用程序」中。
+2. 打开 [macOS 下载页](https://github.com/z65862673-rgb/codex-prism-macos/releases/tag/v0.3.3-macos-r2)。M 系列选 [arm64](https://github.com/z65862673-rgb/codex-prism-macos/releases/download/v0.3.3-macos-r2/Codex-Prism-macOS-0.3.3-r2-arm64.zip)，Intel 选 [x64](https://github.com/z65862673-rgb/codex-prism-macos/releases/download/v0.3.3-macos-r2/Codex-Prism-macOS-0.3.3-r2-x64.zip)。安装包内置 Node，不用另装 Node 或运行 npm。
+3. 解压，把 **Codex Prism.app** 拖到「应用程序」。保存工作后，用 **⌘Q** 完全退出 ChatGPT，再打开 Codex Prism。按 **⌥⇧P** 打开棱镜面板，按 **Esc** 收起。
+4. 想临时用原版：完全退出 ChatGPT，再从正常入口打开官方 App。
+
+发布包为临时签名，**未经 Apple 公证**。如果 macOS 阻止打开，不要关闭系统安全保护。详见[使用与排查](README.macOS.md)；交给助手安装请看 [Agent 安装指引](AGENT-INSTALL.md)。下方 Windows 说明为保留的上游内容。
+
 <div align="center">
 
 # Codex Prism

@@ -15,6 +15,14 @@ Codex Prism 的原作者是 **[XiGuaOhh](https://github.com/XiGuaOhh)**，本版
 
 应用为临时签名，**未经过 Apple 公证**。不要关闭系统的安全保护。需要可复现构建时，可在 macOS 上运行 `sh macos/release.sh arm64 "/path/to/new-output-dir"`，或将 `arm64` 换为 `x64`；脚本校验官方 Node 下载的 SHA-256。
 
+## 日常使用与排查
+
+- **第一次打开：**保存正在进行的工作，在官方 ChatGPT 按 **⌘Q** 完全退出（关窗口不等于退出），然后从「应用程序」启动 **Codex Prism.app**。进入 Codex 窗口后按 **⌥⇧P** 打开棱镜面板，按 **Esc** 收起；标题栏拥挤时可能不显示棱镜图标。
+- **壁纸：**默认不开启。在棱镜面板的「壁纸」中可以选择静态或动态壁纸。想减少资源占用时选静态。
+- **打不开：**先检查下载包架构是否匹配「关于本机」中的芯片，以及官方 ChatGPT 是否确实安装在 `/Applications/ChatGPT.app`。项目不是 OpenAI 官方组件；临时签名不是 Apple 公证。若 macOS 或管理员策略阻止打开，请保留系统保护并停止，不要执行绕过命令。
+- **暂时恢复原版：**按 **⌘Q** 完全退出 ChatGPT，直接启动官方 ChatGPT，不通过 Prism。卸载时同样先退出，再把 **Codex Prism.app** 移到废纸篓；删除它并不会删除历史设置，默认保留 `~/.codex-prism`。
+- **交给 Agent：**用 [Agent 安装指引](AGENT-INSTALL.md)，包含架构识别、下载校验、安装、测试与回退。
+
 ## 从源码构建
 
 需要 macOS、Python 3、Apple 命令行工具，以及可从 `/usr/local/bin/node` 或 `/opt/homebrew/bin/node` 调用的 Node.js 22 或以上。自行安装官方 `/Applications/ChatGPT.app`，本仓库不包含它。

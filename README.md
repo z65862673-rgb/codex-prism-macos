@@ -1,5 +1,14 @@
 > **macOS 非官方 AI 辅助移植 / Unofficial AI-assisted macOS port:** [构建、安装与变更 / Build, setup and changes](README.macOS.md). Codex Prism 原作者 / original author: [XiGuaOhh](https://github.com/XiGuaOhh). 上游 / original upstream: [RMvdesi / Obsidian Prism](https://github.com/RMvdesi/obsidian-prism).
 
+## macOS quick start
+
+1. Install the official ChatGPT for macOS in `/Applications` if you do not already have it.
+2. Open the [macOS release](https://github.com/z65862673-rgb/codex-prism-macos/releases/tag/v0.3.3-macos-r2) and download `arm64.zip` for Apple Silicon (M-series) or `x64.zip` for Intel. The archives bundle Node.js; no Node/npm installation is needed.
+3. Extract `Codex Prism.app`, move it to your Applications folder, save your work, and completely quit ChatGPT with **⌘Q**. Open Codex Prism, then use **Option + Shift + P** to open the Prism Dock. Press **Esc** to close the panel.
+4. To return to an unmodified session, completely quit ChatGPT and launch the official app directly.
+
+The release is ad hoc signed and **not notarized**. If macOS blocks it, do not disable security protections. See the [macOS usage and troubleshooting guide](README.macOS.md) or the [agent installation guide](AGENT-INSTALL.md). The Windows instructions below are retained from upstream.
+
 <div align="center">
 
 # Codex Prism
