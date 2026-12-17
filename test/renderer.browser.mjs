@@ -1240,7 +1240,7 @@ test('scrolling the transcript pauses refraction without changing the footer, gl
   });
   const before=await state();
   assert.match(before.lens,/codex-prism-lens/);
-  assert.match(before.footer,/blur/);
+  assert.equal(before.footer,'none'); assert.match(before.overlay,/linear-gradient/);
   const scroller=page.locator('[data-app-action-timeline-scroll]');
   await scroller.evaluate(el=>el.scrollTop=480);
   await page.waitForSelector('[data-cp-scrolling]',{state:'attached',timeout:1700});
@@ -2882,4 +2882,60 @@ test('Full install drops pending preferences on reset in either storage and host
     },{script,cfg,hostFirst});
     assert.deepEqual(result,['mist','veil']);
   }
+});
+
+test('Mac header keeps native padding, avoids extra buttons, and collapses gracefully', async t=>{
+  const page=await fixture(t,{motionLevel:'off'},`<style>
+    *{box-sizing:border-box} body{margin:0} header{height:38px; display:flex;gap:6px;align-items:center;justify-content:flex-end;padding-right:74px;}
+    button{height:28px;width:28px} #toggle{position:fixed;top:5px;right:8px} #menu{position:absolute;top:5px;right:42px}
+    h1{position:absolute;left:88px;top:3px;width:96px;height:30px;margin:0}
+    </style><div id="root"><div data-app-shell-frame>
+    <header data-app-shell-titlebar="true"><h1>Title</h1><button>New</button><button>Share</button><button id="menu">…</button></header>
+    <button id="toggle">[]</button></div></div>`);
+  const check=async()=>{
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const info=await page.evaluate(()=>{
+      const h=document.querySelector('header'),p=document.querySelector('#codex-prism-dock-host').shadowRoot.querySelector('.trigger');
+      const bounds=[p,...document.querySelectorAll('button,h1')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.left-b.left);
+      return [getComputedStyle(h).paddingRight, p.hidden, Math.min(...bounds.slice(1).map((r,i)=>r.left-bounds[i].right)),bounds.map(b=>[b.left,b.right])];
+    });
+    assert.ok(info[0]==='74px'&&!info[1]&&info[2]>=4,JSON.stringify(info));
+  };
+  for(const width of [1440,1024,760,540,390]){
+    await page.setViewportSize({width,height:710});
+    await check();
+  }
+  await page.setViewportSize({width:540,height:710});
+  await page.evaluate(()=>document.querySelector('header').insertAdjacentHTML('beforeend','<button>Pin</button>'));
+  await check();
+  await page.setViewportSize({width:390,height:710});
+  await page.waitForSelector('.trigger',{state:'hidden',timeout:2000});
+  await page.keyboard.press('Alt+Shift+p');
+  await page.waitForSelector('#prism-panel',{state:'visible',timeout:2000});
+  await page.keyboard.press('Alt+Shift+p');
+  await page.setViewportSize({width:1360,height:750});await check();
+});
+test('Mac usage separates the 16% progress mark from the label and avoids growing controls',async t=>{
+  const page=await usageFixture(t);
+  await page.evaluate(()=>{
+    document.querySelector('#ring').setAttribute('aria-label','上下文用量：16%');
+    window.report({cached:927});
+  });
+  await page.waitForFunction(()=>document.querySelector('.cp-usage-context b')?.textContent==='16%',null,{timeout:2000});
+  const stats=await page.evaluate(()=>{
+    const ctx=document.querySelector('.cp-usage-context');
+    const label=ctx.querySelector('span'), range=document.createRange(); range.selectNodeContents(label);
+    return [getComputedStyle(ctx).backgroundImage,getComputedStyle(ctx,'::after').height,ctx.getBoundingClientRect().bottom-range.getBoundingClientRect().bottom,document.querySelector('.cp-usage-cache b').textContent];
+  });
+  console.log('context style, meter, text clearance, cache:',stats);
+  assert.ok(stats[0]==='none'&&stats[1]==='2px'&&stats[2]>=2&&stats[3]==='92.7%');
+  await page.evaluate(()=>document.querySelector('[data-composer-leading-controls] button').style.width='313px');
+  await page.waitForSelector('.cp-usage[data-cp-stats=row]',{timeout:2000});
+  await page.evaluate(()=>document.querySelector('[data-composer-leading-controls] button').style.width='84px');
+  await page.waitForSelector('.cp-usage[data-cp-stats=inline]',{timeout:2000});
+});
+test('Mac wallpaper still uses footer frost and refraction',async t=>{
+ const page=await scrollFixture(t,{wallpaper:{enabled:true,scene:'aurora'}});
+ const get=()=>page.evaluate(()=>getComputedStyle(document.querySelector('.host-footer'),'::before').backdropFilter)
+ assert.match(await get(),/blur/);
 });

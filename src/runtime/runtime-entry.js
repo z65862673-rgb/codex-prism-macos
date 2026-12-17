@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* Renderer coordinator · Codex Prism · GPL-3.0-only · 2026-12-14 */
 let config = initial, disposed = false, dock, effects, mascot, caret, paper, colors, styleEl;
 let thumbs = Object.create(null);
@@ -21,7 +22,10 @@ const titlebarSel = 'header[data-app-shell-titlebar="true"]';
 // Both the caret and the rim follow sidebar width changes, including 26.1212.
 const layoutSel = '[data-app-shell-main-pane],[data-app-shell-left-panel-appearance],[data-app-shell-workspace-row] > aside:has([data-sidebar-navigation-root])';
 const editorSel = composerSel + ' :is(.ProseMirror, [contenteditable="true"], textarea)';
-const styleVar = (name, value) => de.style.setProperty('--codex-prism-' + name, value);
+const styleVar = (name, value) => {
+  const key='--codex-prism-'+name;
+  if(de.style.getPropertyValue(key)!==String(value))de.style.setProperty(key,value);
+};
 
 function sendHost(payload) {
   if (disposed || typeof win.__codexPrismHostCall !== 'function') return false;

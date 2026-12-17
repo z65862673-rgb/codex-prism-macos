@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
 // macOS port 2026-12-17 · Based on XiGuaOhh/codex-prism v0.3.3 (8f3d274) · GPL-3.0-only
 /* Codex Prism Dock · GPL-3.0-only · 2026-12-14
@@ -56,12 +57,18 @@ function mountPrismDock() {
     const width=host.offsetWidth, gap=8;
     let end=Math.floor(rightEdge-gap);
     const controls=new Set();
-    const areas=[...doc.querySelectorAll('#root header[data-app-shell-titlebar],#root [data-app-shell-application-menu-bar],#root [role="menubar"],#root [role="toolbar"]')];
+    // Limit the usual single-bar case to the visible header. External
+    // buttons still participate via the point checks below.
+    const areas=bar && bar.getBoundingClientRect().top<16 ? [] :
+      [...doc.querySelectorAll('#root [data-app-shell-application-menu-bar],#root [role="menubar"]')];
     if(bar)areas.push(bar);
     for(const area of new Set(areas)){
       const r=area.getBoundingClientRect();
       if(!r.width||r.bottom<=top||r.top>=top+height||inactiveSurface(area))continue;
-      for(const node of area.querySelectorAll(controlSelector))controls.add(node);
+      for(const node of area.querySelectorAll(controlSelector)){
+        if(node.matches('svg,img') && node.closest('button,a,[role="button"],[role="tab"],[role="menuitem"]'))continue;
+        controls.add(node);
+      }
     }
     for(const n of watchedControls)if(!controls.has(n)){observer.unobserve(n);watchedControls.delete(n);}
     const boxes=[];
@@ -89,7 +96,16 @@ function mountPrismDock() {
     }
     return null;
   }
-  const visibility=new MutationObserver(schedulePosition);
+  const visibility=new MutationObserver(changes=>{
+    for(const ev of changes){
+      // Hover/fill/animation updates inside a toolbar icon do not move
+      // its button. Its actual dimensions are watched by ResizeObserver.
+      if(ev.target instanceof SVGElement && ev.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"]'))continue;
+      if(ev.type==='childList' && ![...ev.addedNodes,...ev.removedNodes].some(n=>n.nodeType===1))continue;
+      schedulePosition();
+      break;
+    }
+  });
   const visibilityAttrs=['hidden','aria-hidden','inert','class','style','data-app-shell-active-page'];
   function watchBars(bars) {
     // A hidden bar may return without a route event. Keep its size observer

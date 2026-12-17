@@ -3,6 +3,12 @@
 **非官方 AI 辅助移植版 / Unofficial AI-assisted macOS port.**  
 Codex Prism 的原作者是 **[XiGuaOhh](https://github.com/XiGuaOhh)**，本版以 [Codex Prism v0.3.3](https://github.com/XiGuaOhh/codex-prism/tree/8f3d274271ccafbf7032c648c96abb7355f7b30b) 为基础。更上游的原作为 **[RMvdesi / Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)**。本移植由 AI 辅助完成，不是原作者或 OpenAI 发布、赞助或认可的版本。
 
+## macOS r3 · 2026-12-17
+
+- 减少鼠标移动时对桌宠、输入框和标题栏的重复测量。点击按钮时短暂停止部分装饰绘制。
+- 高刷新率下限制背景光效和指针光效的绘制频率，保留系统刷新率。未使用壁纸时，输入框下方以渐变替代额外一层模糊。
+- 保留 r2 的图标避让和用量栏换行。性能对比使用模拟页面，实际体验取决于设备和客户端版本。
+
 ## macOS r2 · 2026-12-17
 
 - 为 macOS 增加启动器，通过本机私有调试管道加载界面扩展。不开放 TCP 调试端口，不改写官方 App，不设置开机启动。

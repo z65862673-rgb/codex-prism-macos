@@ -39,7 +39,7 @@ if [ "$(/usr/bin/uname -m)" = "$expected" ]; then
   /usr/bin/printf 'Verified bundled runtime: %s\n' "$ver"
 fi
 /bin/mkdir "$release_dir"
-outfile="$release_dir/Codex-Prism-macOS-0.3.3-r2-$arch.zip"
+outfile="$release_dir/Codex-Prism-macOS-0.3.3-r3-$arch.zip"
 /usr/bin/ditto -c -k --norsrc --keepParent "$app" "$outfile"
 /usr/bin/unzip -tq "$outfile"
 printf 'Package: %s\n' "$outfile"

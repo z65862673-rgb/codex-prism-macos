@@ -184,3 +184,6 @@ XiGuaOhh (https://github.com/XiGuaOhh/codex-prism). Base: v0.3.3, revision
 8f3d274271ccafbf7032c648c96abb7355f7b30b. Retains credit to RMvdesi,
 the author of Obsidian Prism. This adaptation is not an official release and
 is not endorsed by the original authors or OpenAI.
+
+macOS revision 3 (2026-12-17) · Reduced pointer and title-bar layout reads,
+limited decorative frame rates and removed duplicate plain-background blur.

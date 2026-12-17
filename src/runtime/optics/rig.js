@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* Obsidian Prism © 2026 RMvdesi · GPL-3.0-only · RMvdesi/obsidian-prism @ 7a8f205
  * Adapted for Codex Prism, 2026-12-14. Private renderer scope and Codex DOM bindings. */
 const mascotRig = (function (G) {
@@ -4130,9 +4131,9 @@ const mascotRig = (function (G) {
     const onApproach = () => { if (yieldMode !== 'peek' && !sbYield && (dozing || nowMs() - lastActivityAt >= 1000)) markActivity(); };
     regEvs(hostEl, [['pointerenter', onApproach, { passive: true }], ['pointermove', onApproach, { passive: true }]]);
     const onSbPointer = (evt) => {
-      // A sidebar hit cannot be the conversation's scroll-to-bottom button.
-      if (scrolling && evt.type==='pointermove' && !sbYield && !hostEl.contains(evt.target) &&
-          !evt.target?.closest?.('[data-scroll-to-bottom],[data-thread-scroll-to-bottom]')) return;
+      // Hit testing already excluded the pet on ordinary page moves. Check
+      // underneath only while interacting with its hit area or yielding it.
+      if (!sbYield && !hostEl.contains(evt.target)) return;
       if (!disposed) setSbYield(!evt.target?.closest?.('[data-sidebar-navigation-root],[data-app-action-sidebar-scroll]') &&
         isPtOverScrollBottom(evt.clientX, evt.clientY));
     };

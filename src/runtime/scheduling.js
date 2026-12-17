@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism · GPL-3.0-only
  * Observe only frames the optics already requested. No polling, synthetic
  * pointer events or changes to the app's animation clock. */
@@ -42,10 +43,13 @@ function createFramePacer() {
     sample(now);
     // Prefer whole refresh intervals. Full-rate pointer optics are cheap,
     // large backgrounds run at most once per two refreshes on fast displays.
-    const limit=high && hz>60 ? (kind==='sky' ? (ultra?90:60) : (ultra?240:120)) : (ultra?60:30);
+    const limit=kind==='sky' ? (ultra && high ? 60 : 30) :
+      (high && hz>60 ? (ultra?120:60) : (ultra?60:30));
     const divisor=Math.max(1,Math.ceil(hz/limit-.01),high && kind==='sky' && hz>=100 ? 2 : 1);
     const step=adaptive ? tier : 0;
-    return 1000/hz * Math.max(divisor+step,Math.ceil(hz/[240,60,30][step]-.01)) - .6;
+    // Explicit decorative ceiling even before the adaptive sampler warms up.
+    // A 180 Hz screen uses every third refresh for the large glow canvas.
+    return Math.max(1000/limit,1000/hz * Math.max(divisor+step,Math.ceil(hz/[120,60,30][step]-.01))) - .6;
   }
   return {gap,reset,stats:()=>({hz,tier})};
 }

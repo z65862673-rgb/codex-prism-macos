@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism · GPL-3.0-only · 2026-12-14
  * A rounded lens bends the backdrop, never the text, attachments or controls.
  * R and G store the offset along the local surface normal. A neutral centre
@@ -98,6 +99,7 @@ function mountLiquidGlass(pacer, deferring) {
     if (!on || !next) return release();
     const power=config.glassStrength/100;
     styleVar('glass',String(power));
+    invalidateBounds();
     if (next!==box || !specular?.isConnected) {
       release();
       box=next;
@@ -120,19 +122,25 @@ function mountLiquidGlass(pacer, deferring) {
       if (CSS.supports('backdrop-filter','url("#'+id+'")')) {
         // Reuse the prior lens while the editor is animating to its new size.
         // Encode only the final rectangle after a burst of resize notifications.
-        if(initial || maps.has(key)) refreshMap(w,h,radius,key);
-        else pending=setTimeout(()=>refreshMap(w,h,radius,key),180);
+        if((initial && !maps.size) || maps.has(key)) refreshMap(w,h,radius,key);
+        else pending=setTimeout(()=>refreshMap(w,h,radius,key),initial?80:180);
       }
     }
     if (displacement) setAttr(displacement,'scale',(power*22).toFixed(2));
   }
-  let paintedAt=0;
+  let paintedAt=0, bounds=null, measuredAt=-Infinity;
+  // Avoid synchronous layout on pointer movement far from the editor.
+  // Keep a short-lived exclusion region, never use it to draw the highlight.
+  function invalidateBounds(){bounds=null;}
+  listen(win,'resize',invalidateBounds);
+  listen(win,'scroll',invalidateBounds,{capture:true,passive:true});
   function paint(now) {
     frame=0;
     if (!pointer || !specular || !box?.isConnected) return;
     if (now-paintedAt<pacer.gap(now)) {frame=requestAnimationFrame(paint);return;}
     paintedAt=now;
-    const r=box.getBoundingClientRect();
+    const r=bounds=box.getBoundingClientRect();
+    measuredAt=performance.now();
     const x=pointer.x-r.x, y=pointer.y-r.y;
     const gap=Math.hypot(Math.max(-x,0,x-r.width),Math.max(-y,0,y-r.height));
     const s=specular.style;
@@ -143,7 +151,11 @@ function mountLiquidGlass(pacer, deferring) {
   }
   function move(e) {
     if (!box || !moving() || e.pointerType==='touch') return;
-    pointer={x:e.clientX,y:e.clientY};
+    const x=e.clientX,y=e.clientY;
+    if(!frame && bounds && performance.now()-measuredAt<160 &&
+       (x<bounds.left-150 || x>bounds.right+150 || y<bounds.top-150 || y>bounds.bottom+150) &&
+       !specular.style.getPropertyValue('--cp-hot'))return;
+    pointer={x,y};
     if (!frame) frame=requestAnimationFrame(paint);
   }
   listen(win,'blur',resetLight);

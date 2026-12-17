@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism — Optical surfaces. GPL-3.0-only · 2026-12-14.
  * Palette values, caret and pixel stage adapted from RMvdesi/obsidian-prism. */
@@ -189,6 +190,13 @@ html[data-codex-prism-enabled="1"]:is([data-codex-prism-glow="1"],[data-codex-pr
     mask-image:linear-gradient(transparent,#000 44px);
   }
   &::after { content:none!important; }
+}
+/* Avoid sampling the whole footer and the glass twice over a plain
+   background. Keep a soft fade underneath and refraction on the editor. */
+html[data-codex-prism-enabled="1"][data-codex-prism-glow="1"]:not([data-codex-prism-wallpaper="1"])
+#root [data-app-action-timeline-scroll] > :has(> [data-thread-scroll-footer])::before {
+  backdrop-filter:none;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--cp-bg) 52%,transparent) 62%,color-mix(in srgb,var(--cp-bg) 74%,transparent))!important;
 }
 #codex-prism-wallpaper-layer { position:fixed; inset:0; z-index:-2; pointer-events:none; overflow:hidden; background:var(--cp-bg); }
 .cp-wp-media {

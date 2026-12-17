@@ -1,3 +1,4 @@
+/* macOS revision 3 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism · GPL-3.0-only · 2026-12-14
  * Bind the upstream horizon, ripple field and pointer optics to visible Codex
  * surfaces. Never replace transcript nodes or animate historical turns. */
@@ -73,7 +74,7 @@ function mountConversation() {
       rim = rimCore.createPrismRimCanvasController({
         isDestroyed: () => disposed, isDarkTheme: () => mode() === 'dark',
         motionReduced: () => !moving(), isSuspended:paused, getMinFrameGapMs:pacer.gap, getBubbles:historyWindow.bubbles,
-        getActiveBox:()=>historyWindow.last()?composer:null,
+        getActiveBox:()=>composer,
         getAmbientIntensity: () => config.intensity / 100, getAccentTone: spectrum,
         canMountRealCanvas: el => el === composer || el.hasAttribute('data-user-message-bubble'),
         setAttrIfChanged: setAttr, runGuardedMut: fn => fn(), onComposerRimUpdate: mascot.light,
@@ -299,6 +300,7 @@ function mountConversation() {
     }
     overNav=false;navAt=0;
     if (!moving() || paused() || config.performanceMode) return;
+    if (!press && ev.buttons && !ev.target.closest?.('#codex-prism-mascot-host')) return;
     // A portal can sit directly over the editor. Skip backdrop hit testing
     // and painting while traversing its trigger, slider or menu items.
     if (!press) {
@@ -369,7 +371,7 @@ function mountConversation() {
     let count = 0;
     for (const change of changes) {
       // Virtualized navigation rows never contain a conversation surface.
-      if (change.target.closest?.(sidebarSurface)) continue;
+      if (change.target.closest?.(sidebarSurface+',#codex-prism-mascot-host,.cp-usage,.cp-atmosphere,.cp-glass-light,.cp-task-flow')) continue;
       // One reconciliation after a burst of recycled turns. Don't walk each
       // newly added subtree for markers that cannot be painted mid-scroll.
       if(scrolled && change.type==='childList' && composer?.isConnected &&
@@ -426,8 +428,12 @@ function mountConversation() {
       endScroll();resume();
     }
     if(ev.target.closest?.(menuTarget)) { hold(260);return; }
-    onPointer(ev);
     const button = ev.target.closest('button');
+    if(button || ev.target.closest?.('a,[role="button"],[role="tab"]')){
+      // Leave button actions, opening a menu and switching chats ahead of
+      // decorative work. Do not cancel or delay native pointer events.
+      hold(115);
+    }else onPointer(ev);
     if (motion() === 'ultra' && button && composer?.contains(button)) {
       animate(button,[{scale:1},{scale:.93},{scale:1}],{duration:280, easing:'ease-out'});
     }
