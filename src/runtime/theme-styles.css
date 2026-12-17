@@ -1,3 +1,4 @@
+/* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism — Optical surfaces. GPL-3.0-only · 2026-12-14.
  * Palette values, caret and pixel stage adapted from RMvdesi/obsidian-prism. */
 html[data-codex-prism-enabled="1"] {
@@ -98,9 +99,8 @@ html[data-codex-prism-code-font="1"] :is(code,pre,kbd,.cm-editor,.monaco-editor)
 }
 html[data-codex-prism-ligatures="0"] :is(pre,code) { font-variant-ligatures:none!important; }
 html[data-codex-prism-ligatures="1"] :is(pre,code) { font-variant-ligatures:common-ligatures contextual; }
-header[data-codex-prism-titlebar-anchor] {
-  padding-inline-end:calc(var(--spacing-token-safe-header-right,0px) + 42px)!important;
-}
+/* Keep native Mac titlebar padding. Fixed side-panel controls use the
+   space reserved by the application, including at non-default zoom. */
 /* Codex 26.1212 limits its thread hover fill to browser windows. Paint the
    Electron row, leaving its title, action buttons and native menu states alone. */
 @media (hover:hover) {

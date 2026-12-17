@@ -1,0 +1,11 @@
+#!/bin/sh
+# Codex Prism macOS · GPL-3.0-only · 2026-12-17
+umask 077
+unset NODE_OPTIONS NODE_PATH
+cd "$(dirname "$0")/../Resources" || exit 1
+for node in /usr/local/bin/node /opt/homebrew/bin/node; do
+  if [ -x "$node" ] && "$node" -e 'process.exit(Number(process.versions.node.split(".")[0])>=22?0:1)'; then
+    exec "$node" main.mjs "$@"
+  fi
+done
+/usr/bin/osascript -e 'display alert "Codex Prism" message "需要安装 Node.js 22 或更高版本。"'

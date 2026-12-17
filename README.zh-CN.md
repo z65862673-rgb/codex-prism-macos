@@ -1,3 +1,5 @@
+> **macOS 非官方 AI 辅助移植 / Unofficial AI-assisted macOS port:** [构建、安装与变更 / Build, setup and changes](README.macOS.md). Codex Prism 原作者 / original author: [XiGuaOhh](https://github.com/XiGuaOhh). 上游 / original upstream: [RMvdesi / Obsidian Prism](https://github.com/RMvdesi/obsidian-prism).
+
 <div align="center">
 
 # Codex Prism

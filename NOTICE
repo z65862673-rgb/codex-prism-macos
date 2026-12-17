@@ -172,3 +172,15 @@ Design & interaction inspiration is also gratefully credited to:
 Obsidian Prism is an independent open-source project and is not affiliated with
 or endorsed by Google LLC. "Antigravity" and "Google" are trademarks or product
 names of Google LLC, referenced solely to describe compatibility.
+
+macOS port 2026-12-17 · Based on XiGuaOhh/codex-prism v0.3.3 (8f3d274) · GPL-3.0-only
+Added a private Electron pipe launcher, macOS shortcuts and a local-only version of the daemon. Removed Windows update and shortcut controls.
+
+macOS revision 2 (2026-12-17) · Adaptive launcher and status layout.
+Preserves native title padding and separates context progress from labels.
+
+2026-12-17 (macOS r2): Unofficial AI-assisted macOS adaptation of Codex Prism by
+XiGuaOhh (https://github.com/XiGuaOhh/codex-prism). Base: v0.3.3, revision
+8f3d274271ccafbf7032c648c96abb7355f7b30b. Retains credit to RMvdesi,
+the author of Obsidian Prism. This adaptation is not an official release and
+is not endorsed by the original authors or OpenAI.

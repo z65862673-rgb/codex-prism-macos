@@ -1,3 +1,4 @@
+// macOS port 2026-12-17 · Based on XiGuaOhh/codex-prism v0.3.3 (8f3d274) · GPL-3.0-only
 /* Codex Prism Dock · GPL-3.0-only · 2026-12-14
  * Only trusted paths go into SVG. Filenames and labels are always text nodes. */
 const paths = {
@@ -690,13 +691,12 @@ function systemView(ui) {
     card(line(title,prismSwitch(title)),
       line(lang,segments(lang,[['auto',text('自动','Auto')],['zh-CN','中文'],['en','EN']],config.language,v=>patchConfig({language:v}))),
       line(text('面板宽度','Dock width'),button('chip',config.dockWidth+' px',()=>patchConfig({dockWidth:424}),config.dockWidth+' px',icon('reload',13)))),
-    updateCard(ui),
-    shortcutCard(ui),
+    card(heading('Codex Prism · macOS'),note('XiGuaOhh / codex-prism · v'+UI_VERSION)),
     supportCard(ui),
     card(heading(text('显示页签','Visible tabs')),...tabInfo().slice(0,-1).map(([id,label])=>line(label,toggle(label,!config.hiddenTabs.includes(id),v=>ui.hide(id,!v),text('在面板右侧显示这个页签。隐藏后可在这里恢复。','Show this tab on the right. You can restore hidden tabs here.')))),
       note(text('右键点击右侧页签也可以隐藏。','Right-click a tab to hide it.'))),
     card(heading(text('快捷键','Keyboard'),icon('keyboard')),
-      line(text('开关面板','Toggle dock'),el('kbd','','Alt + Shift + P')),
+      line(text('开关面板','Toggle dock'),el('kbd','','⌥ ⇧ P')),
       line(text('切换页签','Switch tab'),el('kbd','','1 – 5')),line(text('收起面板','Close'),el('kbd','','Esc'))),
     card(heading('Codex Prism',el('span','metric','GPL-3.0')),
       note(text('非官方移植，原作来自 RMvdesi / Obsidian Prism。','Unofficial port of Obsidian Prism by RMvdesi.')),

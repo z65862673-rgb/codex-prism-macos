@@ -1,3 +1,4 @@
+/* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism · GPL-3.0-only · 2026-12-14
  * Keep native editing, removal, slider and model actions. Observe only the
  * visible composer and the tooltip that its context gauge actually describes. */
@@ -10,6 +11,7 @@ function mountUsageCapsule(schedule) {
   let box, bar, fields, anchor, listener=false, flags='', sample=null, owner=null;
   const selected='[data-app-action-sidebar-thread-selected="true"][data-app-action-sidebar-thread-id]';
   const size=new ResizeObserver(schedule);
+  const groups=new Set();
   const identity=new MutationObserver(()=>{
     if(owner && !owns(owner)){reset();schedule();}
   });
@@ -168,7 +170,7 @@ function mountUsageCapsule(schedule) {
   }
   function unmount(){
     closeDetails();
-    size.disconnect();
+    size.disconnect();groups.clear();
     bar?.remove();
     bar=fields=anchor=null;
   }
@@ -253,21 +255,27 @@ function mountUsageCapsule(schedule) {
     }
     // Use the free gap before the native controls. Never change their widths,
     // reparent the ring or intercept its tooltip. Narrow boxes get a new row.
+    const current=new Set(box.querySelectorAll('[data-composer-leading-controls],[data-composer-trailing-controls]'));
+    for(const n of groups)if(!current.has(n)){size.unobserve(n);groups.delete(n);}
+    for(const n of current)if(!groups.has(n)){groups.add(n);size.observe(n);}
     const slot=anchor?.getBoundingClientRect();
     const rect=box.getBoundingClientRect();
     let inline=false;
     if(slot?.width && slot.height && getComputedStyle(box).position!=='static'){
       const y=slot.top+slot.height/2;
-      const left=slot.left-9-bar.offsetWidth;
-      inline=left>rect.left+9 && y>rect.top+11 && y<rect.bottom-11;
-      if(inline)for(const item of box.querySelectorAll('button,[role="button"],[data-composer-leading-controls]')){
+      const trailing=anchor.closest('[data-composer-trailing-controls]')?.getBoundingClientRect();
+      const edge=trailing?.width && trailing.width<rect.width*.85?Math.min(slot.left,trailing.left):slot.left;
+      const gap=12, half=bar.offsetHeight/2+3;
+      const left=edge-gap-bar.offsetWidth;
+      inline=left>rect.left+gap && y>rect.top+half && y<rect.bottom-half;
+      if(inline)for(const item of box.querySelectorAll('button,a,input,[role="button"],[aria-haspopup],[data-composer-leading-controls],[contenteditable="true"],[data-context-usage]')){
         const r=item.getBoundingClientRect();
-        if(r.width && r.right>left-6 && r.left<slot.left && r.bottom>y-11 && r.top<y+11){
+        if(r.width && r.height && r.right>left-gap && r.left<edge && r.bottom>y-half && r.top<y+half){
           inline=false;break;
         }
       }
       if(inline){
-        bar.style.left=slot.left-rect.left-box.clientLeft-9+'px';
+        bar.style.left=edge-rect.left-box.clientLeft-gap+'px';
         bar.style.top=y-rect.top-box.clientTop+box.scrollTop+'px';
       }
     }
@@ -294,7 +302,7 @@ function mountComposerControls(onPicker) {
       const affects=selector=>ev.target.closest?.(selector) ||
         nodes.some(n=>n.nodeType===1 && (n.matches(selector)||n.querySelector(selector)));
       if (affects(traySel)) {railDirty=true;schedule();}
-      else if(ev.target===meter || affects(controls)) schedule();
+      else if(ev.target===meter || affects(controls+', [data-composer-leading-controls]')) schedule();
     }
   });
   function schedule(){

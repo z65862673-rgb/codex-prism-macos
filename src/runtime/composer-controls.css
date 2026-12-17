@@ -1,3 +1,4 @@
+/* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism · GPL-3.0-only · 2026-12-14
  * Styles stay scoped to the composer and its two native portals. */
 html[data-codex-prism-enabled="1"] {
@@ -136,14 +137,14 @@ html[data-codex-prism-enabled="1"] :is([data-cp-context],[data-cp-context-panel]
 html[data-codex-prism-enabled="1"] [data-composer-surface-variant] .cp-usage {
   display:flex; align-items:center; flex:none; width:max-content; max-width:calc(100% - 12px);
   box-sizing:border-box; color:var(--cp-ink); border-radius:999px; padding:2px;
-  font:500 12px/19px system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  font:500 12px/21px system-ui,sans-serif; font-variant-numeric:tabular-nums;
   white-space:nowrap; user-select:none; cursor:default; direction:ltr;
   background:color-mix(in srgb,var(--cp-ink) 4%,transparent);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cp-ink) 9%,transparent);
   /* Above the native composer body (10) and below the caret and rim. */
   &[data-cp-stats="inline"] { position:absolute; z-index:11; transform:translate(-100%,-50%); }
-  &[data-cp-stats="row"] { position:static; margin:0 auto 8px; flex-wrap:wrap; justify-content:center; border-radius:12px; }
-  & > span { display:inline-flex; align-items:center; gap:4px; padding:0 8px; }
+  &[data-cp-stats="row"] { position:static; margin:6px auto 9px; align-self:center; row-gap:4px; flex-wrap:wrap; justify-content:center; border-radius:12px; }
+  & > span { display:inline-flex; align-items:center; gap:4px; padding:0 9px; flex:none; box-sizing:border-box; }
   & > span > span { color:color-mix(in srgb,currentColor 82%,transparent); }
   & > span > b { font:inherit; font-weight:620; }
   & .cp-usage-cache + .cp-usage-speed { position:relative; }
@@ -152,8 +153,13 @@ html[data-codex-prism-enabled="1"] [data-composer-surface-variant] .cp-usage {
   }
   & .cp-usage-context {
     border-radius:999px; color:color-mix(in oklab,var(--cp-load) 74%,var(--cp-ink));
-    background:linear-gradient(color-mix(in srgb,var(--cp-load) 13%,transparent) 0 0) 0 0 / var(--cp-pct) 100% no-repeat,
-      color-mix(in srgb,var(--cp-load) 7%,transparent);
+    position:relative; margin-inline-start:3px;
+    background:color-mix(in srgb,var(--cp-load) 9%,transparent);
+    &::after {
+      content:""; position:absolute; bottom:0; left:9px; right:9px; height:2px;
+      border-radius:2px; pointer-events:none;
+      background:linear-gradient(to right,var(--cp-load) var(--cp-pct),transparent var(--cp-pct));
+    }
   }
   & .cp-usage-speed > b { min-width:4ch; text-align:right; }
   & .cp-usage-cache > b { min-width:4.5ch; text-align:center; }

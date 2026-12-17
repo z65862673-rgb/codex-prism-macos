@@ -15,3 +15,13 @@ state.json
 *.key
 *.p12
 *.pfx
+
+# macOS generated output and user-local files
+*.app/
+*.dmg
+*.pkg
+*.log
+.DS_Store
+.env
+.env.*
+.codex-prism/

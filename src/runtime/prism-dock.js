@@ -1,3 +1,5 @@
+/* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
+// macOS port 2026-12-17 · Based on XiGuaOhh/codex-prism v0.3.3 (8f3d274) · GPL-3.0-only
 /* Codex Prism Dock · GPL-3.0-only · 2026-12-14
  * Port of the RMvdesi/obsidian-prism drawer, adapted to Codex window controls. */
 function mountPrismDock() {
@@ -9,7 +11,7 @@ function mountPrismDock() {
   let toastTimer, busyTimer, confirmNode, dragging, lastRender, lastWidth, positionId;
   const views = {appearance:appearanceView,wallpaper:wallpaperView,motion:motionView,mascot:mascotView,system:systemView};
   const opener = button('trigger','Prism Dock',()=>setOpen(!open),mark());
-  opener.title='Prism Dock   ·   Alt + Shift + P';
+  opener.title='Prism Dock   ·   ⌥ ⇧ P';
   opener.setAttribute('aria-keyshortcuts','Alt+Shift+P');
   opener.setAttribute('aria-controls','prism-panel');
   const head = el('header','dock-head');
@@ -44,7 +46,49 @@ function mountPrismDock() {
     },
   };
   const observer = new ResizeObserver(schedulePosition);
-  const watchedBars=new Set();
+  const watchedBars=new Set(), watchedControls=new Set();
+  const controlSelector='button,a,input,select,[role="button"],[role="tab"],[role="menuitem"],[aria-haspopup],h1,h2,[data-app-shell-titlebar-title],svg,img';
+  // The Mac traffic lights live on the left. Reserve the rightmost free
+  // interval, without displacing native groups or using Windows caption sizes.
+  function placeTrigger(bar,cap,top,height){
+    const rightEdge=Math.min(innerWidth,cap?.right??innerWidth);
+    const leftEdge=Math.max(88,cap?.left||0);
+    const width=host.offsetWidth, gap=8;
+    let end=Math.floor(rightEdge-gap);
+    const controls=new Set();
+    const areas=[...doc.querySelectorAll('#root header[data-app-shell-titlebar],#root [data-app-shell-application-menu-bar],#root [role="menubar"],#root [role="toolbar"]')];
+    if(bar)areas.push(bar);
+    for(const area of new Set(areas)){
+      const r=area.getBoundingClientRect();
+      if(!r.width||r.bottom<=top||r.top>=top+height||inactiveSurface(area))continue;
+      for(const node of area.querySelectorAll(controlSelector))controls.add(node);
+    }
+    for(const n of watchedControls)if(!controls.has(n)){observer.unobserve(n);watchedControls.delete(n);}
+    const boxes=[];
+    for(const n of controls){
+      if(!watchedControls.has(n)){watchedControls.add(n);observer.observe(n);}
+      const r=n.getBoundingClientRect();
+      if(r.width && r.height && r.bottom>top && r.top<top+height)boxes.push(r);
+    }
+    for(const r of boxes.sort((a,b)=>b.right-a.right)){
+      if(r.right+gap>end-width && r.left-gap<end)end=Math.floor(r.left-gap);
+    }
+    // Also check floating controls rendered outside of the header, e.g.
+    // panel toggles in a separate React portal. Never hide the dock itself.
+    for(let pass=0;pass<16 && end-width>=leftEdge;pass++){
+      let next=end;
+      for(const dx of [2,width/2,width-2]){
+        for(const node of doc.elementsFromPoint(end-dx,top+height/2)){
+          if(node===host)continue;
+          const control=node.closest(controlSelector);
+          if(control && control!==host)next=Math.min(next,Math.floor(control.getBoundingClientRect().left-gap));
+        }
+      }
+      if(next===end)return end;
+      end=next;
+    }
+    return null;
+  }
   const visibility=new MutationObserver(schedulePosition);
   const visibilityAttrs=['hidden','aria-hidden','inert','class','style','data-app-shell-active-page'];
   function watchBars(bars) {
@@ -60,7 +104,7 @@ function mountPrismDock() {
       if (!watchedBars.has(bar)) { watchedBars.add(bar);observer.observe(bar); }
       for(let n=bar;n && n!==doc.body && !parents.has(n);n=n.parentElement){
         parents.add(n);
-        visibility.observe(n,{attributes:true,attributeFilter:visibilityAttrs});
+        visibility.observe(n,{attributes:true,attributeFilter:visibilityAttrs,childList:n===bar,subtree:n===bar});
         if(n.hasAttribute('data-app-shell-workspace-row'))break;
       }
     }
@@ -74,7 +118,7 @@ function mountPrismDock() {
     const wco=navigator.windowControlsOverlay;
     const cap=wco?.visible ? wco.getTitlebarAreaRect() : null;
     // Codex keeps inactive pages before the live header in the workspace.
-    const bars=[...doc.querySelectorAll(titlebarSel)];
+    const bars=[...doc.querySelectorAll('header[data-app-shell-titlebar]:not([data-app-shell-titlebar="false"])')];
     watchBars(bars);
     const bar=bars.find(node=>{
       if (inactiveSurface(node) || !node.checkVisibility({visibilityProperty:true,opacityProperty:true})) return false;
@@ -89,16 +133,17 @@ function mountPrismDock() {
     const r=bar?.getBoundingClientRect();
     const safe=r && r.top>=0 && r.top<16 && r.height>0 && r.height<=80;
     const overlay=cap?.width>0 && cap.height>0;
-    if (bar) setAttr(bar,'data-codex-prism-titlebar-anchor',!overlay && safe ? '' : null);
-    const right=overlay ? innerWidth-cap.right :
-      parseFloat(getComputedStyle(bar || de).getPropertyValue('--spacing-token-safe-header-right')) || 138;
+
     const top=overlay ? cap.top : safe ? r.top : 0;
     const height=Math.min(48,Math.max(24,overlay ? cap.height : safe ? r.height : 36));
-    host.style.right=Math.max(0,Math.round(right))+'px';
+    const edge=placeTrigger(bar,overlay?cap:null,top,height);
+    if(opener.hidden!==(edge===null))opener.hidden=edge===null;
+    host.style.right=(edge===null?0:innerWidth-edge)+'px';
     host.style.top=Math.round(top)+'px';
     host.style.height=Math.round(height)+'px';
     host.style.setProperty('--dock-titlebar-inset',Math.round(top+height)+'px');
     syncDockSpace();
+    if(doc.getElementById('codex-prism-task-island'))win.dispatchEvent(new Event('codex-prism-title-layout'));
   }
   function schedulePosition() {
     if (!positionId && !disposed) positionId=requestAnimationFrame(syncPosition);
@@ -358,7 +403,7 @@ function mountPrismDock() {
     },
     destroy() {
       clearTimeout(updateTimer); clearTimeout(iconTimer); clearTimeout(busyTimer); clearTimeout(toastTimer); cancelAnimationFrame(positionId);
-      visibility.disconnect(); watchedBars.clear();
+      visibility.disconnect(); watchedBars.clear(); watchedControls.clear();
       observer.disconnect(); titlebar?.removeAttribute('data-codex-prism-titlebar-anchor');
       titlebar?.removeAttribute('data-cp-fixed-title');
       host.remove();

@@ -1,3 +1,4 @@
+/* macOS layout revision 2 · 2026-12-17 · GPL-3.0-only */
 /* Codex Prism · GPL-3.0-only
  * One passive view of the current turn. No click handlers on the app's
  * controls, no reading messages, no simulated sends or approvals. */
@@ -5,6 +6,7 @@ function mountTaskFeedback() {
   let box,pane,bar,chip,label,clock,meta,glyph,beam,flowAnim,enter,expiry,clockTimer;
   let live={phase:'idle'}, demo, started=0, stamp='', lastPhase='idle', placed=false;
   const size=new ResizeObserver(position);
+  listen(win,'codex-prism-title-layout',position);
   // A first send can replace the home composer with a new thread composer.
   // Remember only its timing. A confirmed running state still gates the effect.
   let intent=-Infinity, liveStarted=0, parked;
@@ -48,12 +50,20 @@ function mountTaskFeedback() {
   function position(){
     if(!chip || !pane?.isConnected)return;
     const r=pane.getBoundingClientRect();
+    if(!bar?.isConnected || !bar.offsetWidth || inactiveSurface(bar)){
+      if(bar)size.unobserve(bar);
+      bar=[...doc.querySelectorAll('[data-app-shell-titlebar]')].find(n=>n.offsetWidth&&!inactiveSurface(n));
+      if(bar)size.observe(bar);
+    }
     const top=bar?.getBoundingClientRect();
     let x=r.left+r.width/2, y=r.top+22, space=r.width-26;
     if(top?.width && top.height>=31){
       // Keep a clear gap on either side of the header's live controls.
       let left=Math.max(top.left,r.left)+10,right=Math.min(top.right,r.right)-10;
-      for(const node of bar.querySelectorAll('button,a,input,h1,[role="button"]')){
+      const blocks=[...bar.querySelectorAll('button,a,input,h1,h2,[role="button"],[role="tab"],[aria-haspopup]')];
+      const trigger=doc.getElementById('codex-prism-dock-host')?.shadowRoot?.querySelector('.trigger:not([hidden])');
+      if(trigger)blocks.push(trigger);
+      for(const node of blocks){
         const rect=node.getBoundingClientRect();
         if(!rect.width||rect.bottom<=top.top||rect.top>=top.bottom)continue;
         if(rect.left+rect.width/2<x)left=Math.max(left,rect.right+8);
